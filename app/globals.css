@@ -12,6 +12,7 @@
   --color-volt-deep: #3425d6;
   --color-glow: #a79eff;
   --color-field: #00854f;
+  --color-field-deep: #006b3f;
   --color-signal: #2ee6a0;
   --color-harvest: #ffc83d;
   --color-cloud: #eef0fa;
@@ -27,7 +28,7 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-font-smoothing: antialiased; }
+  html { accent-color: var(--color-volt); caret-color: var(--color-volt); scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-font-smoothing: antialiased; }
   body { background: #fff; color: var(--color-midnight); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; }
   h1, h2, h3 { overflow-wrap: anywhere; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; text-wrap: balance; }
   h3 { letter-spacing: -0.02em; line-height: 1.25; }
@@ -89,7 +90,7 @@ details > summary::-webkit-details-marker { display: none; }
 .blink { animation: blink 3.6s ease-in-out var(--d, 0ms) infinite; }
 
 /* The 3D pixel scene */
-.drop { animation: drop 0.8s cubic-bezier(0.2, 1.2, 0.4, 1) var(--d, 0ms) both; }
+.drop { animation: drop 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
 @keyframes drop { from { opacity: 0; transform: translateY(-40px); } }
 .bar, .sprout { transform-box: fill-box; transform-origin: 50% 100%; }
 .bar { animation: bar 4.8s ease-in-out var(--d, 0ms) infinite; }
@@ -111,13 +112,13 @@ details > summary::-webkit-details-marker { display: none; }
 /* Process line draws across (desktop) or down (phone) */
 .track { transform: scaleY(0); transform-origin: top; transition: transform 1.6s ease 0.2s; }
 .is-in .track { transform: none; }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .track { transform: scaleX(0); transform-origin: left; }
   .is-in .track { transform: none; }
 }
 
 @keyframes pop-in { from { transform: scale(0.6); opacity: 0; } }
-.pop { animation: pop-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.pop { animation: pop-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -23,7 +23,7 @@ export const PixelScene: React.FC<{ className?: string }> = ({ className }) => (
     </g>
 
     {/* Sales chart */}
-    <g className="drop" style={delay(150)}>
+    <g className="drop" style={delay(50)}>
       {[1.2, 2, 2.9, 2.3].map((h, i) => (
         <g key={i} className="bar" style={delay(i * 300)}>
           <Block at={[0.8 + i * 0.95, 1.2, 0]} size={[0.65, 0.65, h]} paint={i === 2 ? "volt" : "glow"} />
@@ -32,7 +32,7 @@ export const PixelScene: React.FC<{ className?: string }> = ({ className }) => (
     </g>
 
     {/* Crops, back rows first */}
-    <g className="drop" style={delay(300)}>
+    <g className="drop" style={delay(100)}>
       {[0, 1, 2, 3].flatMap((row) =>
         [0, 1, 2].map((col) => {
           const x = 6.2 + col * 1.15;
@@ -49,14 +49,14 @@ export const PixelScene: React.FC<{ className?: string }> = ({ className }) => (
     </g>
 
     {/* Hub */}
-    <g className="drop" style={delay(450)}>
+    <g className="drop" style={delay(150)}>
       <Block at={[4.3, 4.3, 0]} size={[1.4, 1.4, 0.5]} paint="white" />
       <Block at={[4.5, 4.5, 0.5]} size={[1, 1, 0.9]} paint="volt" />
       <g className="bob"><Block at={[4.75, 4.75, 1.75]} size={[0.5, 0.5, 0.5]} paint="gold" /></g>
     </g>
 
     {/* Shop with a striped awning */}
-    <g className="drop" style={delay(600)}>
+    <g className="drop" style={delay(200)}>
       <Block at={[1, 6, 0]} size={[3, 2.4, 2]} paint="white" />
       <Block at={[1.4, 8.4, 0]} size={[0.8, 0.06, 1.25]} paint="night" />
       <g className="blink" style={delay(400)}><Block at={[2.6, 8.4, 0.6]} size={[1.1, 0.06, 0.7]} paint="glow" /></g>
@@ -68,26 +68,26 @@ export const PixelScene: React.FC<{ className?: string }> = ({ className }) => (
     </g>
 
     {/* Parcels by the shop */}
-    <g className="drop" style={delay(750)}>
+    <g className="drop" style={delay(250)}>
       <Block at={[5, 7.6, 0]} size={[0.8, 0.8, 0.8]} paint="gold" />
       <Block at={[5.95, 7.8, 0]} size={[0.6, 0.6, 0.55]} paint="glow" />
     </g>
 
     {/* A grower checking the field on a phone */}
-    <g className="drop" style={delay(850)}>
+    <g className="drop" style={delay(283)}>
       <g className="idle"><Person at={[6.7, 5.75]} shirt="white" skin="tan" /></g>
       <g className="blink"><Block at={[7.62, 6.15, 0.9]} size={[0.14, 0.34, 0.46]} paint="glow" /></g>
     </g>
 
     {/* Customers: one arriving, one leaving with a bag, one waiting */}
-    <g className="drop" style={delay(950)}>
+    <g className="drop" style={delay(317)}>
       <g className="idle" style={delay(600)}><Person at={[3.3, 8.75]} shirt="leaf" skin="tan" bag="volt" /></g>
       <g className="walk" style={walk(2.4, 0)}><Person at={[1, 9.35]} shirt="gold" /></g>
       <g className="walk" style={walk(2.6, -4000)}><Person at={[4.6, 9.35]} shirt="volt" skin="tan" bag="gold" /></g>
     </g>
 
     {/* Field sensor */}
-    <g className="drop" style={delay(900)}>
+    <g className="drop" style={delay(300)}>
       <Block at={[8.6, 6.4, 0]} size={[0.2, 0.2, 1.7]} paint="white" />
       <Block at={[8.3, 6.1, 1.7]} size={[0.8, 0.8, 0.14]} paint="night" />
       <g className="blink"><Block at={[8.55, 6.35, 1.84]} size={[0.3, 0.3, 0.3]} paint="leaf" /></g>
@@ -99,7 +99,7 @@ export const PixelScene: React.FC<{ className?: string }> = ({ className }) => (
     ))}
 
     {/* Drone over the field */}
-    <g className="drop" style={delay(1050)}>
+    <g className="drop" style={delay(350)}>
       <g className="fly">
         <Block at={[8.3, 1, 3.4]} size={[0.9, 0.9, 0.3]} paint="white" />
         {([[7.95, 0.65], [9.15, 0.65], [7.95, 1.85], [9.15, 1.85]] as const).map(([x, y], i) => (

@@ -41,7 +41,7 @@ export const Navbar: React.FC<{ overDark?: boolean }> = ({ overDark = false }) =
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${dark ? `on-dark text-white ${open ? "bg-midnight" : ""}` : "border-b border-line bg-white text-midnight"}`}>
       <div className="wrap flex h-[72px] items-center justify-between gap-6">
-        <Link href="/" onClick={() => setOpen(false)} aria-label="Kloratech, home">
+        <Link href="/" onClick={() => setOpen(false)} aria-label="Kloratech, home" className="flex min-h-11 items-center">
           <Logo tone={dark ? "dark" : "light"} className="h-6 min-[360px]:h-7 sm:h-8 md:h-9" />
         </Link>
 

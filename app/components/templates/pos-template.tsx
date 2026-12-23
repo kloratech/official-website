@@ -34,7 +34,7 @@ export const PosTemplate: React.FC = () => {
       <div className="wrap">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:col-span-5">
-            <Logo product="pos" className="h-7 md:h-8" />
+            <Logo product="pos" className="h-7 max-w-full md:h-8" />
             <h2 className="h-section mt-7">A till that speaks your language</h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">Go on, sell something. This is a small demo of Kloratech POS with sample products and prices.</p>
             <ul className="mt-6 max-w-md space-y-3">
@@ -47,9 +47,9 @@ export const PosTemplate: React.FC = () => {
 
           <div className="min-w-0 lg:col-span-7 lg:self-center">
             <div className="on-dark rounded-2xl bg-midnight p-3 text-white md:p-4" lang={lang} style={{ fontFamily: FONT[lang] || undefined }}>
-              <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3 md:pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 md:pb-4">
                 <p className="text-lg font-semibold">{w.sale}</p>
-                <div role="group" aria-label="Till language" className="flex gap-1">
+                <div role="group" aria-label="Till language" className="flex flex-wrap gap-1">
                   {DEMO_LANGS.map((l) => (
                     <button
                       key={l.id}
@@ -104,9 +104,9 @@ export const PosTemplate: React.FC = () => {
                       <ul className="flex-1 px-4 py-2" aria-live="polite">
                         {lines.length === 0 && <li className="py-3 text-muted">{w.empty}</li>}
                         {lines.map(([p, n]) => (
-                          <li key={p.id} className="pop flex items-center gap-2 border-b border-line py-1.5">
-                            <span lang="en" className="min-w-0 flex-1 font-sans leading-tight">{p.name}</span>
-                            <button type="button" onClick={() => less(p.id)} aria-label={`${w.undo} ${p.name}`} className="grid h-9 w-9 place-items-center rounded-px bg-cloud text-xl font-semibold leading-none hover:bg-line">−</button>
+                          <li key={p.id} className="pop flex flex-wrap items-center justify-end gap-2 border-b border-line py-1.5">
+                            <span lang="en" className="min-w-24 flex-1 font-sans leading-tight">{p.name}</span>
+                            <button type="button" onClick={() => less(p.id)} aria-label={`${w.undo} ${p.name}`} className="grid h-11 w-11 place-items-center rounded-px bg-cloud text-xl font-semibold leading-none hover:bg-line">−</button>
                             <span className="w-6 text-center font-sans font-semibold tabular-nums">{n}</span>
                             <span className="w-[4.7rem] text-right font-sans tabular-nums">{rs(p.price * n)}</span>
                           </li>
@@ -114,9 +114,9 @@ export const PosTemplate: React.FC = () => {
                       </ul>
                       <div className="p-4">
                         <p className="flex items-baseline justify-between"><span className="font-semibold">{w.total}</span><span key={total} className="pop font-sans text-3xl font-bold tracking-tight tabular-nums">{rs(total)}</span></p>
-                        <div role="group" aria-label={w.method} className="mt-3 grid grid-cols-4 gap-1">
+                        <div role="group" aria-label={w.method} className="mt-3 flex flex-wrap gap-1">
                           {METHODS.map((m) => (
-                            <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={`min-h-11 rounded-px px-1 text-[0.95rem] font-medium leading-tight ${method === m ? "bg-midnight text-white" : "bg-cloud hover:bg-line"}`}>{w[m]}</button>
+                            <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={`min-h-11 flex-1 rounded-px px-2 text-[0.95rem] font-medium leading-tight ${method === m ? "bg-midnight text-white" : "bg-cloud hover:bg-line"}`}>{w[m]}</button>
                           ))}
                         </div>
                         <button type="button" onClick={pay} disabled={!total} className="btn btn-volt mt-2 w-full" style={{ fontFamily: "inherit" }}>{w.complete}</button>

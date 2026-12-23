@@ -85,7 +85,7 @@ export const ContactTemplate: React.FC = () => {
             <li className="flex gap-4"><span className="dot text-signal" />No pressure and no obligation</li>
           </ul>
           <p className="mt-10 text-white/80">Prefer to write?</p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="link mt-1 inline-block break-all text-lg">{CONTACT_EMAIL}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="link inline-block break-all py-2 text-lg">{CONTACT_EMAIL}</a>
           {WHATSAPP_NUMBER && <p className="mt-5"><a href={whatsappLink(chat)} target="_blank" rel="noopener noreferrer" className="link text-lg">Chat on WhatsApp</a></p>}
         </div>
 
