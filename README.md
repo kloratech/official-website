@@ -1,5 +1,9 @@
-# itWADURA
+<p align="center"><a href="https://www.itwadura.com/"><img alt="Kloratech" src=".github/assets/kloratech-cover.png" width="100%"></a></p>
 
-We design and build websites, business software, and automation for growing businesses.
+<p align="center"><strong>We build the software. You grow the business.</strong></p>
 
-[Visit itWADURA](https://www.itwadura.com/)
+<p align="center">Websites, business software and automation for growing businesses.</p>
+
+<p align="center"><a href="https://www.itwadura.com/"><strong>Visit the website</strong></a></p>
+
+To work on this project, start with [docs/setup.md](docs/setup.md).

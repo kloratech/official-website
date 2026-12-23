@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 interface ContactInquiryPayload {
   name: string;
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
     }
 
     // Safely log the structured inquiry for internal triage
-    console.log("[itWADURA_INQUIRY_RECEIVED]:", {
+    console.log("[KLORATECH_INQUIRY_RECEIVED]:", {
       timestamp: new Date().toISOString(),
       name: body.name.trim(),
       businessName: body.businessName?.trim() || "Not provided",
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: process.env.CONTACT_FROM_EMAIL || "itWADURA Website <onboarding@resend.dev>",
+          from: process.env.CONTACT_FROM_EMAIL || "Kloratech Website <onboarding@resend.dev>",
           to: [to],
           reply_to: body.email.trim(),
           subject: `New enquiry: ${body.service} from ${body.name.trim()}`,
@@ -87,9 +88,9 @@ export async function POST(request: Request) {
         }),
       });
       if (!mail.ok) {
-        console.error("[itWADURA_EMAIL_FAILED]:", mail.status, await mail.text());
+        console.error("[KLORATECH_EMAIL_FAILED]:", mail.status, await mail.text());
         return NextResponse.json(
-          { success: false, error: "We could not send your message. Please email us at deeghayuarandara12@gmail.com." },
+          { success: false, error: `We could not send your message. Please email us at ${CONTACT_EMAIL}.` },
           { status: 502 }
         );
       }
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
       { status: 200 }
     );
   } catch (err: unknown) {
-    console.error("[itWADURA_CONTACT_ERROR]:", err);
+    console.error("[KLORATECH_CONTACT_ERROR]:", err);
     return NextResponse.json(
       {
         success: false,

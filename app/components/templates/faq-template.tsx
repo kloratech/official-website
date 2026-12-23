@@ -1,57 +1,25 @@
-"use client";
-
-import React, { useState } from "react";
-import { Plus } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import React from "react";
 import { FAQS } from "@/lib/constants";
-import { SectionHeader } from "@/app/components/ui/section-header";
+import { CONTACT_EMAIL } from "@/lib/site";
 
-export const FaqTemplate: React.FC = () => {
-  const [open, setOpen] = useState<number | null>(0);
-  return (
-    <section id="faq" className="relative bg-white py-24 sm:py-32">
-      <div className="mx-auto max-w-3xl px-6 lg:px-8">
-        <SectionHeader eyebrow="Questions" title="Things clients often" accent="ask us." />
-        <div className="space-y-3">
-          {FAQS.map((f, i) => {
-            const isOpen = open === i;
-            return (
-              <div
-                key={f.q}
-                className={`overflow-hidden rounded-2xl border transition-colors ${
-                  isOpen ? "border-[#ff7a1a]/40 bg-[#fffaf5]" : "border-[rgba(11,27,51,0.09)] bg-white hover:border-[#193b63]/25"
-                }`}
-              >
-                <button
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-                >
-                  <span className="font-bold text-[#0b1b33]">{f.q}</span>
-                  <motion.span
-                    animate={{ rotate: isOpen ? 45 : 0 }}
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isOpen ? "bg-[#ff7a1a] text-white" : "bg-[#f0f8fc] text-[#193b63]"}`}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </motion.span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.28 }}
-                    >
-                      <p className="px-6 pb-6 leading-relaxed text-[#5b6678]">{f.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
+export const FaqTemplate: React.FC = () => (
+  <section id="faq" className="section bg-white">
+    <div className="wrap grid gap-10 lg:grid-cols-12">
+      <div className="lg:col-span-4">
+        <h2 className="h-section">Questions people ask us</h2>
+        <p className="mt-4 text-muted">Yours isn&apos;t here? <a href={`mailto:${CONTACT_EMAIL}`} className="link text-volt">Send us an email</a></p>
       </div>
-    </section>
-  );
-};
+      <div className="lg:col-span-8">
+        {FAQS.map((f) => (
+          <details key={f.q} name="faq" className="group border-b border-line first:border-t">
+            <summary className="flex min-h-11 items-center justify-between gap-6 py-5">
+              <h3 className="text-lg md:text-xl">{f.q}</h3>
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-line transition-all duration-300 group-open:rotate-45 group-open:bg-volt" />
+            </summary>
+            <p className="pop max-w-2xl pb-6 text-muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+);
