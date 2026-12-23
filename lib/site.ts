@@ -13,7 +13,7 @@ export const COMPANY = "Kloratech";
 export const GITHUB_URL = "https://github.com/kloratech";
 
 /** Shown on the site and in the contact form's error message. */
-export const CONTACT_EMAIL = "deeghayuarandara12@gmail.com";
+export const CONTACT_EMAIL = "kloratech.admin@gmail.com";
 
 /** Digits only, with country code. WhatsApp links stay hidden until this is set. */
 export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || "";
