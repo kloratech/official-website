@@ -1,115 +1,89 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Menu, X, ArrowRight } from "lucide-react";
-import { motion, useScroll, useSpring } from "framer-motion";
 import { NAV_LINKS } from "@/lib/constants";
 import { Button } from "@/app/components/ui/button";
+import { Logo } from "@/app/components/ui/logo";
 
-export const Navbar: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+/** `overDark` = the page starts with a midnight area, so the menu starts white. */
+export const Navbar: React.FC<{ overDark?: boolean }> = ({ overDark = false }) => {
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    NAV_LINKS.map((l) => l.href.replace("/#", "")).concat("contact").forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
+    const eye = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
+    ["main", ...NAV_LINKS.map((l) => l.href.replace("/#", "")), "contact"].forEach((id) => {
+      const el = document.getElementById(id === "main" ? "hero" : id);
+      if (el) eye.observe(el);
     });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      observer.disconnect();
-    };
+    return () => { window.removeEventListener("scroll", onScroll); eye.disconnect(); };
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); toggle.current?.focus(); } };
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const close = () => setOpen(false);
+    window.addEventListener("keydown", esc);
+    wide.addEventListener("change", close);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", esc); wide.removeEventListener("change", close); };
+  }, [open]);
+
+  const dark = open || (overDark && !scrolled);
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/85 backdrop-blur-xl border-b border-[rgba(11,27,51,0.07)] shadow-[0_8px_30px_-12px_rgba(11,27,51,0.15)]"
-          : "bg-transparent border-b border-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Image src="/brand/itwadura-mark-navy.svg" alt="itWADURA" width={44} height={44} priority className="h-11 w-auto object-contain" />
-          <span className="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-[#193b63]">
-            itWADURA
-          </span>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${dark ? `on-dark text-white ${open ? "bg-midnight" : ""}` : "border-b border-line bg-white text-midnight"}`}>
+      <div className="wrap flex h-[72px] items-center justify-between gap-6">
+        <Link href="/" onClick={() => setOpen(false)} aria-label="Kloratech, home" className="flex min-h-11 items-center">
+          <Logo tone={dark ? "dark" : "light"} className="h-6 min-[360px]:h-7 sm:h-8 md:h-9" />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => {
-            const id = link.href.replace("/#", "");
-            const on = active === id;
+        <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7">
+          {NAV_LINKS.map((l) => {
+            const on = active === l.href.replace("/#", "");
             return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                  on ? "text-[#0b1b33]" : "text-[#5b6678] hover:text-[#0b1b33]"
-                }`}
-              >
-                {on && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 -z-10 rounded-full bg-[#193b63]/[0.07]"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                {link.name}
+              <Link key={l.name} href={l.href} aria-current={on ? "true" : undefined} className="group relative py-2 text-[0.98rem] font-medium">
+                {l.name}
+                <span aria-hidden="true" className={`absolute -bottom-0.5 left-0 h-[7px] w-[7px] rounded-[1px] bg-current transition-transform duration-200 ${on ? "scale-100" : "scale-0 group-hover:scale-100"}`} />
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden md:block">
-          <Button href="/#contact" variant="primary" size="md" icon={<ArrowRight className="h-4 w-4" />}>
-            Get a Free Quote
-          </Button>
-        </div>
+        <Button href="/#contact" tone={dark ? "light" : "midnight"} className="hidden min-h-11 whitespace-nowrap px-5 py-2 text-[0.98rem] lg:inline-flex">
+          Get a free quote
+        </Button>
 
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="rounded-lg p-2 text-[#193b63] md:hidden"
-          aria-label="Toggle menu"
-          aria-expanded={isOpen}
-        >
-          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        <button ref={toggle} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" className="-mr-2 flex h-11 items-center gap-3 px-2 font-semibold lg:hidden">
+          {open ? "Close" : "Menu"}
+          <span aria-hidden="true" className="grid grid-cols-3 gap-[3px]">
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} className={`h-[5px] w-[5px] rounded-[1px] bg-current transition-all duration-300 ${open && i % 2 ? "scale-0" : ""}`} />
+            ))}
+          </span>
         </button>
       </div>
 
-      <motion.div className="scroll-progress" style={{ scaleX: progress }} />
-
-      {isOpen && (
-        <div className="border-b border-[rgba(11,27,51,0.08)] bg-white px-6 pb-6 pt-2 shadow-xl md:hidden">
-          <div className="flex flex-col">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="border-b border-gray-100 py-3.5 text-base font-medium text-[#0b1b33]"
-              >
-                {link.name}
-              </Link>
+      {open && (
+        <nav id="menu" aria-label="Main" className="on-dark h-[calc(100dvh-72px)] overflow-y-auto bg-midnight pb-10 text-white lg:hidden">
+          <ul className="wrap pt-6">
+            {NAV_LINKS.map((l) => (
+              <li key={l.name}>
+                <Link href={l.href} onClick={() => setOpen(false)} className="block py-3 font-display text-4xl font-bold tracking-[-0.045em]">{l.name}</Link>
+              </li>
             ))}
-            <Button href="/#contact" variant="primary" size="lg" className="mt-5 w-full" onClick={() => setIsOpen(false)}>
-              Get a Free Quote
-            </Button>
-          </div>
-        </div>
+            <li className="pt-8">
+              <Button href="/#contact" tone="light" className="w-full" onClick={() => setOpen(false)}>Get a free quote</Button>
+            </li>
+          </ul>
+        </nav>
       )}
     </header>
   );

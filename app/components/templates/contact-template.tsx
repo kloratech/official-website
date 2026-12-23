@@ -1,237 +1,177 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import {
-  ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, Loader2, Mail, Clock, Globe,
-  ShoppingBag, Layout, Zap, HelpCircle, ShieldCheck, MessageCircle,
-} from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 import { CONTACT_BUDGET_TIERS, CONTACT_SERVICES } from "@/lib/constants";
 import { QUOTE_EVENT } from "@/lib/quote";
+import { CONTACT_EMAIL, WHATSAPP_NUMBER, whatsappLink } from "@/lib/site";
+import { Button } from "@/app/components/ui/button";
 import { Input, Textarea } from "@/app/components/ui/input";
+import { LogoPixels } from "@/app/components/ui/logo";
 
-const ICONS = { globe: Globe, "shopping-bag": ShoppingBag, layout: Layout, zap: Zap, help: HelpCircle };
-const STEPS = ["What you need", "About your project", "Your details"];
-const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type Errors = Partial<Record<"service" | "message" | "name" | "email", string>>;
 
 export const ContactTemplate: React.FC = () => {
   const [step, setStep] = useState(0);
-  const [data, setData] = useState({
-    service: "", businessName: "", message: "", budget: CONTACT_BUDGET_TIERS[0], name: "", email: "", phone: "",
-  });
+  const [data, setData] = useState({ service: "", businessName: "", message: "", budget: CONTACT_BUDGET_TIERS[0], name: "", email: "", phone: "" });
+  const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const title = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
 
   useEffect(() => {
     const onQuote = (e: Event) => {
       setData((d) => ({ ...d, service: (e as CustomEvent<string>).detail }));
+      setErrors({});
       setStep((s) => (s === 0 ? 1 : s));
     };
     window.addEventListener(QUOTE_EVENT, onQuote);
     return () => window.removeEventListener(QUOTE_EVENT, onQuote);
   }, []);
 
-  const canNext =
-    step === 0 ? !!data.service : step === 1 ? data.message.trim().length > 4 : !!data.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email);
+  // Move the reader to the new question after they press a button in the form.
+  useEffect(() => {
+    if (moved.current) title.current?.focus({ preventScroll: true });
+    moved.current = false;
+  }, [step, status]);
 
-  const submit = async () => {
+  const set = (patch: Partial<typeof data>) => { setData((d) => ({ ...d, ...patch })); setErrors({}); };
+
+  const check = (): Errors => {
+    const e: Errors = {};
+    if (step === 0 && !data.service) e.service = "Choose one so we know where to start.";
+    if (step === 1 && data.message.trim().length < 5) e.message = "Tell us a little about what you want to achieve.";
+    if (step === 2 && !data.name.trim()) e.name = "Enter your name.";
+    if (step === 2 && !EMAIL.test(data.email)) e.email = "Enter an email address like name@example.com.";
+    return e;
+  };
+
+  const next = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const found = check();
+    setErrors(found);
+    const bad = Object.keys(found)[0];
+    if (bad) { document.getElementById(bad)?.focus(); return; }
+    moved.current = true;
+    if (step < 2) { setStep(step + 1); return; }
+    moved.current = false;
     setStatus("loading");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const j = await res.json();
-      if (!res.ok) throw new Error(j.error || "Something went wrong.");
+      if (!res.ok) throw new Error(j.error || "Your message didn't go through. Please try again.");
+      moved.current = true;
       setMsg(j.message);
       setStatus("success");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setMsg(e instanceof Error ? e.message : "Your message didn't go through. Please try again.");
       setStatus("error");
     }
   };
 
-  const waText = encodeURIComponent(
-    `Hi itWADURA, I'm ${data.name || "interested"}${data.businessName ? " from " + data.businessName : ""}. I'd like help with: ${data.service || "a project"}.`
-  );
+  const chat = `Hi Kloratech, I'm ${data.name || "interested"}${data.businessName ? " from " + data.businessName : ""}. I'd like help with: ${data.service || "a project"}.`;
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-[#0b1b33] py-24 sm:py-32">
-      <div className="pointer-events-none absolute inset-0 dot-grid-light opacity-60" />
-      <div className="pointer-events-none absolute -right-24 top-0 h-[420px] w-[420px] rounded-full bg-[#ff7a1a]/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -left-24 bottom-0 h-[420px] w-[420px] rounded-full bg-[#2b7bb9]/25 blur-[120px]" />
-
-      <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-        {/* Pitch */}
-        <div className="lg:col-span-5">
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9a4d]">Free quote</span>
-          <h2 className="mt-3 text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl">
-            Ready to get more customers? <span className="gradient-text-warm">Let&apos;s talk.</span>
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-white/70">
-            Answer three quick questions and we&apos;ll come back with a clear plan and a quote. It takes about a minute.
+    <section id="contact" className="section on-dark bg-midnight text-white">
+      <div className="wrap grid items-start gap-12 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:sticky lg:top-32 lg:col-span-5">
+          <h2 className="h-section">Tell us what you need</h2>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-white/80">
+            Three short questions, about a minute. We reply within one business day with a clear plan and a quote.
           </p>
-
-          <ul className="mt-8 space-y-4">
-            {[
-              [Clock, "A reply within one business day"],
-              [ShieldCheck, "Your ideas stay private and confidential"],
-              [MessageCircle, "No pressure, no obligation"],
-            ].map(([Icon, text]) => {
-              const I = Icon as typeof Clock;
-              return (
-                <li key={text as string} className="flex items-center gap-3 text-white/85">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#ff9a4d]"><I className="h-5 w-5" /></span>
-                  {text as string}
-                </li>
-              );
-            })}
+          <ul className="mt-8 space-y-3 text-lg">
+            <li className="flex gap-4"><span className="dot text-glow" />Your ideas stay private</li>
+            <li className="flex gap-4"><span className="dot text-signal" />No pressure and no obligation</li>
           </ul>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <a href="mailto:deeghayuarandara12@gmail.com" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">
-              <Mail className="h-4 w-4" /> deeghayuarandara12@gmail.com
-            </a>
-            {WHATSAPP && (
-              <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1fb957]">
-                <MessageCircle className="h-4 w-4" /> WhatsApp us
-              </a>
-            )}
-          </div>
+          <p className="mt-10 text-white/80">Prefer to write?</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="link inline-block break-all py-2 text-lg">{CONTACT_EMAIL}</a>
+          {WHATSAPP_NUMBER && <p className="mt-5"><a href={whatsappLink(chat)} target="_blank" rel="noopener noreferrer" className="link text-lg">Chat on WhatsApp</a></p>}
         </div>
 
-        {/* Wizard */}
-        <div className="lg:col-span-7">
-          <div className="rounded-[2rem] bg-white p-6 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.6)] sm:p-10">
-            {status === "success" ? (
-              <div className="py-8 text-center">
-                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring" }} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                  <CheckCircle2 className="h-8 w-8" />
-                </motion.div>
-                <h3 className="mt-5 text-2xl font-extrabold text-[#0b1b33]">Thank you, we&apos;ve got it!</h3>
-                <p className="mx-auto mt-2 max-w-md text-[#5b6678]">{msg}</p>
-                {WHATSAPP && (
-                  <a href={`https://wa.me/${WHATSAPP}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25d366] px-6 py-3 text-sm font-semibold text-white">
-                    <MessageCircle className="h-4 w-4" /> Chat with us on WhatsApp now
-                  </a>
-                )}
+        <div className="rounded-2xl bg-white p-5 text-midnight md:p-10 lg:col-span-7">
+          {status === "success" ? (
+            <div>
+              <svg viewBox="0 0 100 100" aria-hidden="true" className="h-24 w-24"><LogoPixels /></svg>
+              <h3 ref={title} tabIndex={-1} className="mt-8 text-4xl outline-none">Thank you, we&apos;ve got it</h3>
+              <p className="mt-4 max-w-md text-lg text-muted">{msg}</p>
+              {WHATSAPP_NUMBER && <Button href={whatsappLink(chat)} external className="mt-8">Chat with us on WhatsApp now</Button>}
+            </div>
+          ) : (
+            <form onSubmit={next} noValidate>
+              <p className="font-medium text-muted">Question {step + 1} of 3</p>
+              <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-1.5">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className={`h-1.5 rounded-[2px] transition-colors duration-500 ${i <= step ? "bg-volt" : "bg-cloud"}`} />
+                ))}
               </div>
-            ) : (
-              <>
-                {/* progress */}
-                <div className="mb-8">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#5b6678]">
-                    {STEPS.map((s, i) => (
-                      <span key={s} className={i <= step ? "text-[#0b1b33]" : ""}>{i + 1}. {s}</span>
-                    ))}
+
+              {step === 0 && (
+                <fieldset className="mt-9">
+                  <legend className="contents"><h3 ref={title} tabIndex={-1} className="text-3xl outline-none md:text-4xl">What do you need help with?</h3></legend>
+                  <div className="mt-7 grid gap-3 sm:grid-cols-2">
+                    {CONTACT_SERVICES.map((s, i) => {
+                      const on = data.service === s.value;
+                      return (
+                        <button
+                          key={s.value}
+                          id={i === 0 ? "service" : undefined}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => set({ service: s.value })}
+                          className={`flex gap-4 rounded-px border-2 p-4 text-left transition-colors sm:last:col-span-2 ${on ? "border-volt bg-[#f1efff]" : "border-line hover:border-glow"}`}
+                        >
+                          <span aria-hidden="true" className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-[3px] border-2 ${on ? "border-volt" : "border-[#8a8fb0]"}`}>
+                            {on && <span className="pop h-2.5 w-2.5 rounded-[1.5px] bg-volt" />}
+                          </span>
+                          <span>
+                            <span className="block text-lg font-semibold leading-snug">{s.label}</span>{" "}
+                            <span className="block text-muted">{s.hint}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="mt-3 h-1.5 rounded-full bg-[#eef1f6]">
-                    <motion.div className="h-full rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#ff4d4d]" animate={{ width: `${((step + 1) / 3) * 100}%` }} />
+                  {errors.service && <p role="alert" className="mt-4 font-medium text-alert">{errors.service}</p>}
+                </fieldset>
+              )}
+
+              {step === 1 && (
+                <div className="mt-9 space-y-6">
+                  <h3 ref={title} tabIndex={-1} className="text-3xl outline-none md:text-4xl">Tell us a little about it</h3>
+                  <Input id="businessName" label="Business name (optional)" autoComplete="organization" placeholder="Sunrise Café" value={data.businessName} onChange={(e) => set({ businessName: e.target.value })} />
+                  <Textarea id="message" label="What would you like to achieve?" placeholder="I want customers to book online and see my menu and prices" value={data.message} error={errors.message} onChange={(e) => set({ message: e.target.value })} />
+                  <div role="group" aria-labelledby="size">
+                    <p id="size" className="mb-2 font-semibold">Rough size of the project</p>
+                    <div className="flex flex-wrap gap-2">
+                      {CONTACT_BUDGET_TIERS.map((b) => (
+                        <button key={b} type="button" aria-pressed={data.budget === b} onClick={() => set({ budget: b })} className={`min-h-11 rounded-px border-2 px-4 font-medium transition-colors ${data.budget === b ? "border-midnight bg-midnight text-white" : "border-line hover:border-glow"}`}>{b}</button>
+                      ))}
+                    </div>
                   </div>
                 </div>
+              )}
 
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
-                    {step === 0 && (
-                      <div>
-                        <h3 className="text-2xl font-extrabold text-[#0b1b33]">What do you need help with?</h3>
-                        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                          {CONTACT_SERVICES.map((s) => {
-                            const Icon = ICONS[s.icon];
-                            const on = data.service === s.value;
-                            return (
-                              <button
-                                key={s.value}
-                                type="button"
-                                onClick={() => setData({ ...data, service: s.value })}
-                                className={`flex items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all ${
-                                  on ? "border-[#ff7a1a] bg-[#fff3e8]" : "border-[rgba(11,27,51,0.09)] hover:border-[#193b63]/40"
-                                }`}
-                              >
-                                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${on ? "bg-[#ff7a1a] text-white" : "bg-[#f0f8fc] text-[#193b63]"}`}>
-                                  <Icon className="h-5 w-5" />
-                                </span>
-                                <span>
-                                  <span className="block font-bold text-[#0b1b33]">{s.label}</span>
-                                  <span className="block text-xs text-[#5b6678]">{s.hint}</span>
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {step === 1 && (
-                      <div className="space-y-5">
-                        <h3 className="text-2xl font-extrabold text-[#0b1b33]">Tell us a little about it</h3>
-                        <Input id="businessName" label="Business name (optional)" placeholder="e.g. Sunrise Café" value={data.businessName} onChange={(e) => setData({ ...data, businessName: e.target.value })} />
-                        <Textarea id="message" label="What would you like to achieve? *" placeholder="e.g. I want customers to book online and see my menu and prices…" value={data.message} onChange={(e) => setData({ ...data, message: e.target.value })} />
-                        <div>
-                          <span className="block text-xs font-semibold tracking-wide text-[#193b63]">Rough size of the project</span>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {CONTACT_BUDGET_TIERS.map((b) => (
-                              <button key={b} type="button" onClick={() => setData({ ...data, budget: b })}
-                                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${data.budget === b ? "border-[#0b1b33] bg-[#0b1b33] text-white" : "border-[rgba(11,27,51,0.14)] text-[#0b1b33] hover:border-[#ff7a1a]"}`}>
-                                {b}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {step === 2 && (
-                      <div className="space-y-5">
-                        <h3 className="text-2xl font-extrabold text-[#0b1b33]">Where can we reach you?</h3>
-                        <Input id="name" label="Your name *" placeholder="Your full name" value={data.name} onChange={(e) => setData({ ...data, name: e.target.value })} />
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <Input id="email" type="email" label="Email *" placeholder="you@company.com" value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} />
-                          <Input id="phone" type="tel" label="Phone / WhatsApp" placeholder="Optional" value={data.phone} onChange={(e) => setData({ ...data, phone: e.target.value })} />
-                        </div>
-                        {status === "error" && (
-                          <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                            <AlertCircle className="h-4 w-4 shrink-0" /> {msg}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="mt-8 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(step - 1)}
-                    className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#5b6678] hover:text-[#0b1b33] ${step === 0 ? "invisible" : ""}`}
-                  >
-                    <ArrowLeft className="h-4 w-4" /> Back
-                  </button>
-                  {step < 2 ? (
-                    <button
-                      type="button"
-                      disabled={!canNext}
-                      onClick={() => setStep(step + 1)}
-                      className="btn-cta inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-white disabled:pointer-events-none disabled:opacity-40"
-                    >
-                      Continue <ArrowRight className="h-4 w-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={!canNext || status === "loading"}
-                      onClick={submit}
-                      className="btn-cta inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-white disabled:pointer-events-none disabled:opacity-40"
-                    >
-                      {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                      {status === "loading" ? "Sending…" : "Get my free quote"}
-                    </button>
-                  )}
+              {step === 2 && (
+                <div className="mt-9 space-y-6">
+                  <h3 ref={title} tabIndex={-1} className="text-3xl outline-none md:text-4xl">Where can we reach you?</h3>
+                  <Input id="name" label="Your name" autoComplete="name" value={data.name} error={errors.name} onChange={(e) => set({ name: e.target.value })} />
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <Input id="email" type="email" label="Email" autoComplete="email" value={data.email} error={errors.email} onChange={(e) => set({ email: e.target.value })} />
+                    <Input id="phone" type="tel" label="Phone or WhatsApp (optional)" autoComplete="tel" value={data.phone} onChange={(e) => set({ phone: e.target.value })} />
+                  </div>
+                  {status === "error" && <p role="alert" className="rounded-px border-l-8 border-alert bg-[#fdf0ee] p-4 font-medium text-[#8e2314]">{msg}</p>}
                 </div>
-              </>
-            )}
-          </div>
+              )}
+
+              <div className="mt-10 flex items-center justify-between gap-4">
+                {step > 0 ? <button type="button" onClick={() => { moved.current = true; setErrors({}); setStep(step - 1); }} className="link">Back</button> : <span />}
+                <Button type="submit" tone="volt" disabled={status === "loading"}>
+                  {step < 2 ? "Continue" : status === "loading" ? "Sending" : "Get my free quote"}
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>

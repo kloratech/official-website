@@ -1,29 +1,20 @@
 import React from "react";
-import { Quote } from "lucide-react";
 import { TESTIMONIALS } from "@/lib/testimonials";
 import { SectionHeader } from "@/app/components/ui/section-header";
 
 export const TestimonialsTemplate: React.FC = () => {
   if (TESTIMONIALS.length === 0) return null;
   return (
-    <section id="testimonials" className="relative py-24 sm:py-32 bg-white">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Client words"
-          title="Trusted by"
-          accent="businesses like yours."
-          description="What our clients say about working with itWADURA."
-        />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <section id="testimonials" className="bg-white pb-24 md:pb-36">
+      <div className="wrap">
+        <SectionHeader title="What clients say" />
+        <div className="mt-14 grid gap-x-12 gap-y-14 md:grid-cols-2">
           {TESTIMONIALS.map((t) => (
-            <figure key={t.name} className="scroll-reveal lift-card rounded-3xl border border-[rgba(17,24,39,0.08)] bg-[#f6f8fc] p-8">
-              <Quote className="h-7 w-7 text-[#8ccff0]" />
-              <blockquote className="mt-4 text-base leading-relaxed text-[#111827]">{t.quote}</blockquote>
-              <figcaption className="mt-6 border-t border-[rgba(17,24,39,0.06)] pt-4">
-                <p className="text-sm font-bold text-[#193b63]">{t.name}</p>
-                <p className="text-xs text-[#6b7280]">
-                  {t.role}, {t.company}
-                </p>
+            <figure key={t.name} className="border-l-8 border-volt pl-7">
+              <blockquote className="font-display text-2xl font-semibold leading-snug tracking-[-0.03em]">{t.quote}</blockquote>
+              <figcaption className="mt-5">
+                <p className="font-semibold">{t.name}</p>
+                <p className="text-muted">{t.role}, {t.company}</p>
               </figcaption>
             </figure>
           ))}

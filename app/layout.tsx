@@ -1,63 +1,56 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
-import { SITE_URL } from "@/lib/site";
+import { COMPANY, GITHUB_URL, SITE_URL } from "@/lib/site";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
-const display = Plus_Jakarta_Sans({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
+const geist = localFont({ src: "./fonts/geist.woff2", variable: "--font-geist", weight: "100 900", display: "swap" });
+const sora = localFont({ src: "./fonts/sora.woff2", variable: "--font-sora", weight: "100 800", display: "swap" });
+// Only the till demo uses these two, so the browser downloads them when a visitor picks the language.
+const sinhala = localFont({ src: "./fonts/noto-sinhala.woff2", variable: "--font-si", weight: "100 900", display: "swap", preload: false });
+const tamil = localFont({ src: "./fonts/noto-tamil.woff2", variable: "--font-ta", weight: "100 900", display: "swap", preload: false });
+
+const title = "Kloratech | We build the software. You grow the business.";
+const description =
+  "We design and build websites, business software and automation for restaurants, salons, shops and growing businesses. Get a free quote today.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "itWADURA | Websites & Software That Bring You More Customers",
-  description:
-    "We design and build websites, business software and automation for restaurants, salons, shops and growing businesses. Get a free quote today.",
+  title,
+  description,
   keywords: [
-    "itWADURA",
+    "Kloratech",
+    "Kloratech POS",
     "Web Development",
     "Business Management Software",
     "Inventory Management",
     "Point of Sale",
     "Business Automation",
-    "AI Solutions",
     "Custom Software Engineering",
   ],
-  icons: {
-    icon: "/brand/itwadura-mark-navy.svg",
-    apple: "/itWadura-logo.png",
-  },
-  openGraph: {
-    title: "itWADURA | Websites & Software That Bring You More Customers",
-    description:
-      "We design and build websites, business software and automation for restaurants, salons, shops and growing businesses.",
-    type: "website",
-    url: "/",
-    locale: "en_US",
-    siteName: "itWADURA",
-  },
-  twitter: { card: "summary_large_image", title: "itWADURA | Websites & Software That Bring You More Customers" },
+  openGraph: { title, description, type: "website", url: "/", locale: "en_US", siteName: COMPANY },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#0d1030" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`scroll-smooth ${geistSans.variable} ${geistMono.variable} ${display.variable}`}>
-      <body className="antialiased ">
+    <html lang="en" className={`${geist.variable} ${sora.variable} ${sinhala.variable} ${tamil.variable}`}>
+      <body>
+        <a href="#main" className="btn btn-light fixed left-4 top-4 z-[100] -translate-y-24 focus:translate-y-0">
+          Skip to the content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "itWADURA",
+              name: COMPANY,
               url: SITE_URL,
-              logo: `${SITE_URL}/itWadura-logo.png`,
-              sameAs: ["https://github.com/itWADURA"],
-              description:
-                "Web development, business management software and automation solutions.",
+              logo: `${SITE_URL}/brand/kloratech-icon.png`,
+              sameAs: [GITHUB_URL],
+              description: "Websites, business software and automation.",
             }),
           }}
         />

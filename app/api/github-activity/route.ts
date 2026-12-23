@@ -12,23 +12,23 @@ const FALLBACK_ACTIVITY: CommitActivity[] = [
   {
     id: "c1",
     message: "feat: implement linear-grade bento architecture",
-    repo: "itWADURA/official-website",
+    repo: "kloratech/official-website",
     timestamp: "2h ago",
-    url: "https://github.com/itWADURA/official-website",
+    url: "https://github.com/kloratech/official-website",
   },
   {
     id: "c2",
     message: "perf: optimize edge streaming & hydration pipeline",
-    repo: "itWADURA/official-website",
+    repo: "kloratech/official-website",
     timestamp: "5h ago",
-    url: "https://github.com/itWADURA/official-website",
+    url: "https://github.com/kloratech/official-website",
   },
   {
     id: "c3",
     message: "chore: upgrade to Next.js 16 & React 19 core",
-    repo: "itWADURA/official-website",
+    repo: "kloratech/official-website",
     timestamp: "1d ago",
-    url: "https://github.com/itWADURA/official-website",
+    url: "https://github.com/kloratech/official-website",
   },
 ];
 
@@ -38,7 +38,7 @@ export async function GET() {
   try {
     const headers: Record<string, string> = {
       Accept: "application/vnd.github.v3+json",
-      "User-Agent": "itWADURA-Website",
+      "User-Agent": "Kloratech-Website",
     };
 
     if (token) {
@@ -46,7 +46,7 @@ export async function GET() {
     }
 
     const response = await fetch(
-      "https://api.github.com/users/itWADURA/events/public?per_page=5",
+      "https://api.github.com/users/kloratech/events/public?per_page=5",
       {
         headers,
         next: { revalidate: 300 }, // Cache for 5 minutes

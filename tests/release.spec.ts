@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 const script = resolve("scripts/publish-release.sh");
 
 test("manual release validates, dry-runs, and publishes only a verified tag", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "itwadura-release-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "kloratech-release-test-"));
   const remote = join(dir, "remote.git"), repo = join(dir, "repo"), bin = join(dir, "bin"), calls = join(dir, "gh-calls");
   const git = (args: string[], cwd = repo) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
   try {
