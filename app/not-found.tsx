@@ -1,27 +1,24 @@
-import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/app/components/layout/navbar";
 import { Footer } from "@/app/components/layout/footer";
+import { Button } from "@/app/components/ui/button";
+import { PixelScene } from "@/app/components/ui/pixel-scene";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-white text-[#0b1b33]">
-      <Navbar />
-      <main className="relative overflow-hidden px-6 pb-28 pt-36 sm:pb-36 sm:pt-44">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid opacity-60" />
-        <div className="relative mx-auto max-w-6xl">
-          <div aria-hidden="true" className="select-none font-[family-name:var(--font-display)] text-[clamp(7rem,26vw,20rem)] font-extrabold leading-none tracking-[-0.04em] text-[#e9f2f8]">404<span className="text-[#ff7a1a]">.</span></div>
-          <div className="max-w-xl sm:-mt-5">
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">We couldn&apos;t find that page.</h1>
-            <p className="mt-5 text-lg leading-relaxed text-[#5b6678]">The link may have changed, or the page may no longer be here. Let&apos;s get you back on track.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link href="/" className="btn-cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white"><ArrowLeft className="h-4 w-4" /> Back to home</Link>
-              <Link href="/#contact" className="inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold text-[#193b63] hover:underline">Contact us <ArrowUpRight className="h-4 w-4" /></Link>
-            </div>
+    <>
+      <Navbar overDark />
+      <main id="main" className="on-dark bg-midnight pb-28 pt-32 text-white md:pb-36 md:pt-36">
+        <div className="wrap">
+          <PixelScene className="block w-full max-w-md" />
+          <h1 className="mt-6 text-4xl md:text-6xl">We couldn&apos;t find that page.</h1>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">The link may have changed, or the page may no longer be here.</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Button href="/" tone="light">Back to home</Button>
+            <Button href="/#contact" tone="line">Contact us</Button>
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+      <Footer divider />
+    </>
   );
 }

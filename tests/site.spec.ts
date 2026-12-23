@@ -5,8 +5,8 @@ test("homepage and case study are available", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   expect((await page.goto("/"))?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: /what do you need help with/i })).toBeVisible();
-  expect((await page.goto("/work/ciamox"))?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Ciamox" })).toBeVisible();
+  expect((await page.goto("/work/solar-analytics"))?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Solar Analytics" })).toBeVisible();
   expect((await page.goto("/work/not-a-project"))?.status()).toBe(404);
   expect(errors).toEqual([]);
 });

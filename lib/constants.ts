@@ -5,20 +5,12 @@ export interface NavItem {
 
 export const NAV_LINKS: NavItem[] = [
   { name: "Services", href: "/#services" },
-  { name: "Our Work", href: "/#work" },
+  { name: "POS", href: "/#pos" },
+  { name: "Work", href: "/#work" },
   { name: "Industries", href: "/#industries" },
-  { name: "How It Works", href: "/#process" },
-  { name: "FAQ", href: "/#faq" },
+  { name: "How it works", href: "/#process" },
+  { name: "Questions", href: "/#faq" },
 ];
-
-export const HERO_WORDS = ["restaurants", "hotels", "villas", "salons", "shops", "jewellers"];
-
-export const BENEFITS = [
-  { icon: "target", title: "Built to bring customers", text: "Every page has one job: turn visitors into enquiries, bookings and sales." },
-  { icon: "palette", title: "Designed around your brand", text: "A look that feels like your business, never a copied template." },
-  { icon: "smartphone", title: "Perfect on every phone", text: "Most of your customers browse on mobile, so we design for it first." },
-  { icon: "life-buoy", title: "We stay after launch", text: "Updates, fixes and improvements from a team that knows your project." },
-] as const;
 
 export type OfferingId = "website" | "software" | "dashboard" | "automation";
 
@@ -37,7 +29,7 @@ export interface Offering {
 export const OFFERINGS: Offering[] = [
   {
     id: "website",
-    tab: "Websites & Online Stores",
+    tab: "Websites and online stores",
     title: "A website that wins you customers",
     pitch: "Look credible the moment someone finds you, and make it effortless for them to call, book or buy.",
     points: [
@@ -51,7 +43,7 @@ export const OFFERINGS: Offering[] = [
   },
   {
     id: "software",
-    tab: "Business Software",
+    tab: "Business software",
     title: "Software that runs your shop for you",
     pitch: "Replace notebooks and spreadsheets with a system for billing, stock and daily operations.",
     points: [
@@ -61,11 +53,10 @@ export const OFFERINGS: Offering[] = [
       "Sales reports you can trust",
     ],
     service: "Custom Software",
-    projectId: "ciamox",
   },
   {
     id: "dashboard",
-    tab: "Dashboards & Reports",
+    tab: "Dashboards and reports",
     title: "See your whole business at a glance",
     pitch: "Turn scattered numbers into clear charts so you can make decisions with confidence.",
     points: [
@@ -108,7 +99,6 @@ export const INDUSTRIES: Industry[] = [
     headline: "Fill more tables and run service smoothly",
     build: ["A mouth-watering website with menu and reservations", "POS, stock control and QR table ordering", "Daily sales and waste reports"],
     service: "Custom Software",
-    projectId: "ciamox",
   },
   {
     id: "salons",
@@ -158,10 +148,10 @@ export const INDUSTRIES: Industry[] = [
 ];
 
 export const HOW_STEPS = [
-  { step: "01", title: "Tell us your idea", text: "A free, friendly chat about your business and goals. No jargon, no pressure." },
-  { step: "02", title: "See the plan and design", text: "We send a clear proposal and a design preview so you know exactly what you are getting." },
-  { step: "03", title: "We build and refine", text: "We build it, test it on real devices and adjust until you are happy." },
-  { step: "04", title: "Launch and grow", text: "We take it live, show you how to use it and stay on hand for support and improvements." },
+  { title: "Tell us your idea", text: "A free, friendly chat about your business and goals. No jargon, no pressure." },
+  { title: "See the plan and design", text: "We send a clear proposal and a design preview so you know exactly what you are getting." },
+  { title: "We build and refine", text: "We build it, test it on real devices and adjust until you are happy." },
+  { title: "Launch and grow", text: "We take it live, show you how to use it and stay on hand for support and improvements." },
 ];
 
 export const FAQS = [
@@ -192,16 +182,16 @@ export const FAQS = [
 ];
 
 export const CONTACT_SERVICES = [
-  { value: "Website Development", label: "A website", hint: "Business site, landing page", icon: "globe" },
-  { value: "E-commerce", label: "An online store", hint: "Sell products online", icon: "shopping-bag" },
-  { value: "Custom Software", label: "Business software", hint: "POS, stock, dashboards", icon: "layout" },
-  { value: "Business Automation", label: "Automation", hint: "Save time on repeat tasks", icon: "zap" },
-  { value: "Not sure yet", label: "Not sure yet", hint: "Let's figure it out together", icon: "help" },
+  { value: "Website Development", label: "A website", hint: "Business site, landing page" },
+  { value: "E-commerce", label: "An online store", hint: "Sell products online" },
+  { value: "Custom Software", label: "Business software", hint: "POS, stock, dashboards" },
+  { value: "Business Automation", label: "Automation", hint: "Save time on repeat tasks" },
+  { value: "Kloratech POS", label: "Kloratech POS", hint: "A till for your shop" },
+  { value: "Agriculture", label: "Agri tech", hint: "Technology for farming" },
+  { value: "Not sure yet", label: "Not sure yet", hint: "Let's figure it out together" },
 ] as const;
 
 export const CONTACT_BUDGET_TIERS = ["Not sure yet", "Starter project", "Growing business", "Larger system"];
-
-export type PreviewKind = "pos" | "analytics" | "jewellery" | "salon";
 
 export interface LiveProject {
   id: string;
@@ -212,11 +202,8 @@ export interface LiveProject {
   summary: string;
   highlights: string[];
   tags: string[];
-  preview: PreviewKind;
-  /** [from, to] gradient colours used for the card's preview stage */
-  accent: [string, string];
-  /** Optional real screenshot in /public/work */
-  image?: string;
+  /** Real screenshot in /public/work */
+  image: string;
   /** What we delivered (factual, from the live site) */
   delivered: string[];
   /** Optional: fill in to show on the case-study page */
@@ -227,39 +214,22 @@ export interface LiveProject {
 
 export const LIVE_PROJECTS: LiveProject[] = [
   {
-    id: "ciamox",
-    name: "Ciamox",
-    type: "Restaurant Software · Product",
-    domain: "ciamox.app",
-    url: "https://www.ciamox.app/",
-    summary:
-      "A complete restaurant system: Windows POS, inventory, QR mobile ordering and analytics, sold as a one-time purchase with a free trial and product site.",
-    highlights: ["POS & inventory", "QR mobile ordering", "Sales analytics", "Free-trial flow"],
-    tags: ["Software Product", "Web Platform", "POS"],
-    delivered: ["Product marketing website", "Pricing and one-time purchase flow", "Free-trial request form", "Instruction video hub"],
-    preview: "pos",
-    accent: ["#fff3e6", "#ffe0c2"],
-    image: "/work/ciamox.png",
-  },
-  {
     id: "solar-analytics",
     name: "Solar Analytics",
-    type: "Energy Dashboard · Web App",
+    type: "Energy dashboard",
     domain: "solaredge.anujajay.com",
     url: "https://solaredge.anujajay.com",
     summary:
       "A dark-mode solar monitoring dashboard that compares inverter generation against electricity bills, with live output gauges, billing-period totals and earnings, in one clear view.",
-    highlights: ["Live power gauge", "Inverter vs bill comparison", "Billing-period & earnings totals"],
+    highlights: ["Live output gauge", "Inverter vs bill comparison", "Billing-period and earnings totals"],
     tags: ["Web App", "Data Visualisation"],
     delivered: ["Analytics dashboard web app", "Interactive bar and line charts", "Live output gauge and daily target", "Light and dark themes"],
-    preview: "analytics",
-    accent: ["#e8f6ff", "#cdeafb"],
     image: "/work/solar-analytics.png",
   },
   {
     id: "stones-and-stories",
     name: "Stones & Stories with Oshadi",
-    type: "Jewellery Brand · Website",
+    type: "Jewellery brand website",
     domain: "stonesandstorieswithoshadi.com",
     url: "https://stonesandstorieswithoshadi.com/",
     summary:
@@ -267,23 +237,19 @@ export const LIVE_PROJECTS: LiveProject[] = [
     highlights: ["Collection galleries", "Bespoke enquiry", "WhatsApp booking"],
     tags: ["Brand Website", "E-commerce Ready"],
     delivered: ["Brand website design and build", "Collection galleries", "Bespoke enquiry and FAQ", "WhatsApp consultation booking"],
-    preview: "jewellery",
-    accent: ["#f3eefc", "#e2d8f8"],
     image: "/work/stones-and-stories.png",
   },
   {
     id: "salon-sonali",
     name: "Salon Sonali",
-    type: "Beauty Studio · Website",
+    type: "Beauty studio website",
     domain: "salon-sonali.vercel.app",
     url: "https://salon-sonali.vercel.app/services",
     summary:
       "A luxury hair and beauty studio site with a filterable services menu, team, gallery and booking calls to action.",
-    highlights: ["Filterable services", "Team & gallery", "Booking CTA"],
+    highlights: ["Filterable services", "Team and gallery", "Booking calls to action"],
     tags: ["Business Website", "Booking"],
     delivered: ["Business website design and build", "Filterable services menu", "Team and gallery pages", "Booking calls to action"],
-    preview: "salon",
-    accent: ["#fdeef3", "#fbd9e5"],
     image: "/work/salon-sonali.png",
   },
 ];
